@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rutina & Avisos</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 820px;
+      margin: 22px auto;
+      padding: 0 14px 40px;
+      background: #f4f6f8;
+      color: #1f2937;
+      line-height: 1.45;
+    }
+
+    header {
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #111827;
+    }
+    .sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: #6b7280;
+    }
+
+    /* Formulario en orden */
+    form.main-form {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .campo-bloque {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .campo-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    .campo-ayuda {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14.5px;
+      background: #ffffff;
+      color: #1f2937;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    /* Botones predeterminados de actividad */
+    .presets-fila {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .preset-btn {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-btn:hover {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+    .preset-btn.activo {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .check-fila {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1f2937;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .check-fila input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: #2563eb;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Fecha y calendario con indicador verde */
+    .fecha-resumen {
+      background: #eff6ff;
+      color: #1e40af;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .cal-box {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 4px;
+    }
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .cal-header strong {
+      font-size: 15px;
+      text-transform: capitalize;
+      color: #111827;
+    }
+    .cal-nav {
+      background: #e5e7eb;
+      color: #1f2937;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .cal-nav:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .cal-dow {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6b7280;
+      padding-bottom: 4px;
+    }
+    .cal-day {
+      padding: 10px 4px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      color: #1f2937;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      position: relative;
+      min-height: 42px;
+    }
+    .cal-day:hover:not(:disabled) {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .cal-day.pasado {
+      background: #f3f4f6;
+      color: #9ca3af;
+      border-color: transparent;
+      cursor: not-allowed;
+    }
+    .cal-day.hoy {
+      border: 2px solid #2563eb;
+    }
+    .cal-day.seleccionado {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #16a34a;
+      margin: 3px auto 0;
+    }
+    .cal-day.seleccionado .cal-dot {
+      background: #ffffff;
+    }
+
+    /* Reloj (horas 00-23 + minutos de 5 en 5) */
+    .hora-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .hora-barra {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .hora-actual-grupo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hora-texto {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1e3a8a;
+      font-variant-numeric: tabular-nums;
+    }
+    .hora-sub {
+      font-size: 12px;
+      color: #64748b;
+    }
+    .btn-reloj {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-reloj:hover {
+      background: #dbeafe;
+    }
+
+    .ampm-grupo {
+      display: flex;
+      gap: 6px;
+    }
+    .ampm-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1f2937;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ampm-btn.activo {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    .hora-desplegable {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .hora-desplegable.oculto {
+      display: none;
+    }
+    .sub-etiqueta {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin: 8px 0 6px;
+      text-transform: uppercase;
+    }
+
+    .grid-horas,
+    .grid-minutos {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+    }
+    .btn-h,
+    .btn-m {
+      padding: 10px 6px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1f2937;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-h:hover,
+    .btn-m:hover {
+      background: #eff6ff;
+      border-color: #2563eb;
+    }
+    .btn-h.activa,
+    .btn-m.activa {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    button.primary {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 700;
+      padding: 13px;
+      font-size: 15px;
+    }
+    button.primary:hover {
+      background: #1d4ed8;
+    }
+
+    /* Recuadro general que envuelve toda la sección de asignaciones */
+    .asignaciones-marco {
+      background: #eef1f5;
+      border: 1px solid #d8dee6;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .asignaciones-marco h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .filtros-bar {
+      background: #ffffff;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .filtros-bar select {
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    .btn-filtro-dia {
+      padding: 7px 12px;
+      font-size: 13px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1f2937;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-filtro-dia.activo {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    .card:last-child {
+      margin-bottom: 0;
+    }
+    .acciones {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-sm {
+      padding: 7px 10px;
+      font-size: 12px;
+      border: none;
+      border-radius: 7px;
+      color: #ffffff;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .btn-pend { background: #64748b; }
+    .btn-ok { background: #16a34a; }
+    .btn-ok:hover { background: #15803d; }
+    .btn-next { background: #d97706; }
+    .btn-next:hover { background: #b45309; }
+    .btn-del { background: #dc2626; }
+    .btn-del:hover { background: #b91c1c; }
+
+    .meta {
+      font-size: 13px;
+      color: #4b5563;
+      margin-top: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #e5e7eb;
+      color: #1f2937;
+      margin-left: 4px;
+    }
+    .cumplido {
+      opacity: 0.65;
+      text-decoration: line-through;
+    }
+
+    @media (max-width: 600px) {
+      .grid-horas,
+      .grid-minutos {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .acciones {
+        width: 100%;
+      }
+      .acciones form {
+        flex: 1;
+      }
+      .acciones button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body data-actividades='{{ actividades_json | tojson }}'>
+  <header>
+    <h1>Rutina & Avisos</h1>
+    <p class="sub">Arma tu rutina en orden y revisa lo asignado en el recuadro de abajo.</p>
+  </header>
+
+  <form class="main-form" action="/actividades" method="POST">
+    <!-- 1. Nombre de la rutina o actividad -->
+    <div class="campo-bloque">
+      <label class="campo-label" for="titulo">1. Nombre de la rutina o actividad</label>
+      <div class="presets-fila" role="group" aria-label="Actividades predeterminadas">
+        <button type="button" class="preset-btn" onclick="usarPreset(this, 'Gimnasio')">Gimnasio</button>
+        <button type="button" class="preset-btn" onclick="usarPreset(this, 'Supermercado')">Supermercado</button>
+        <button type="button" class="preset-btn" onclick="usarPreset(this, 'Estudiar')">Estudiar</button>
+        <button type="button" class="preset-btn" onclick="usarPreset(this, 'Ordenar y descansar')">Ordenar y descansar</button>
+      </div>
+      <input id="titulo" type="text" name="titulo" placeholder="Elige arriba o escribe aquí..." required oninput="limpiarPresetActivo()" />
+    </div>
+
+    <!-- 2. Minutos de anticipación -->
+    <div class="campo-bloque">
+      <label class="campo-label" for="minutos_aviso">2. Minutos de anticipación</label>
+      <span class="campo-ayuda">¿Cuántos minutos antes quieres que te avise?</span>
+      <input id="minutos_aviso" type="number" name="minutos_aviso" value="5" min="0" max="120" inputmode="numeric" />
+    </div>
+
+    <!-- 3. Mensaje previo -->
+    <div class="campo-bloque">
+      <label class="campo-label" for="mensaje_aviso">3. Mensaje previo</label>
+      <span class="campo-ayuda">Opcional: qué te recordará antes de empezar</span>
+      <input id="mensaje_aviso" type="text" name="mensaje_aviso" placeholder="Ej: Prepara la ropa y agua, en 5 min toca gym" />
+    </div>
+
+    <!-- 4. Repetir cada semana -->
+    <div class="campo-bloque">
+      <span class="campo-label">4. Repetición semanal</span>
+      <label class="check-fila" for="es_recurrente">
+        <input id="es_recurrente" type="checkbox" name="es_recurrente" checked />
+        Repetir cada semana
+      </label>
+    </div>
+
+    <!-- 5. Fecha -->
+    <div class="campo-bloque">
+      <span class="campo-label">5. Fecha (desde {{ fecha_hoy }} en adelante)</span>
+      <div class="fecha-resumen" id="fechaResumen">
+        Fecha: {{ fecha_hoy }} ({{ dia_hoy|capitalize }})
+      </div>
+      <input type="hidden" id="fecha_objetivo" name="fecha_objetivo" value="{{ fecha_hoy }}" />
+
+      <div class="cal-box">
+        <div class="cal-header">
+          <button type="button" class="cal-nav" id="btnPrevMes" onclick="cambiarMes(-1)">◀</button>
+          <strong id="calTitulo"></strong>
+          <button type="button" class="cal-nav" id="btnNextMes" onclick="cambiarMes(1)">▶</button>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-dow">Lun</div>
+          <div class="cal-dow">Mar</div>
+          <div class="cal-dow">Mié</div>
+          <div class="cal-dow">Jue</div>
+          <div class="cal-dow">Vie</div>
+          <div class="cal-dow">Sáb</div>
+          <div class="cal-dow">Dom</div>
+        </div>
+        <div class="cal-grid" id="calDias" style="margin-top: 6px;"></div>
+      </div>
+    </div>
+
+    <!-- 6. Hora -->
+    <div class="campo-bloque">
+      <span class="campo-label">6. Hora</span>
+      <div class="hora-box">
+        <div class="hora-barra">
+          <div class="hora-actual-grupo">
+            <span class="hora-texto" id="horaTexto">18:00</span>
+            <span class="hora-sub" id="horaDetalle">(06:00 PM)</span>
+            <button type="button" class="btn-reloj" onclick="toggleReloj()">🕒 Reloj</button>
+          </div>
+
+          <div class="ampm-grupo">
+            <button type="button" class="ampm-btn" id="btnAM" onclick="setPeriodo('AM')">AM</button>
+            <button type="button" class="ampm-btn activo" id="btnPM" onclick="setPeriodo('PM')">PM</button>
+          </div>
+        </div>
+
+        <input type="hidden" id="hora_input" name="hora" value="18:00" />
+
+        <div class="hora-desplegable oculto" id="panelReloj">
+          <div class="sub-etiqueta">Hora (00 a 23)</div>
+          <div class="grid-horas" id="gridHoras"></div>
+
+          <div class="sub-etiqueta">Minutos (de 5 en 5)</div>
+          <div class="grid-minutos" id="gridMinutos"></div>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="primary">Guardar actividad</button>
+  </form>
+
+  <section class="asignaciones-marco" aria-label="Asignaciones guardadas">
+    <h2 id="tituloLista">Actividades ({{ actividades|length }})</h2>
+
+    <div class="filtros-bar">
+      <select id="filtroEstado" onchange="aplicarFiltros()" aria-label="Filtrar por estado">
+        <option value="todos">Estado: Todos</option>
+        <option value="pendiente">Pendiente</option>
+        <option value="cumplido">Hecho</option>
+        <option value="siguiente_semana">Próxima semana</option>
+      </select>
+
+      <select id="filtroTipo" onchange="aplicarFiltros()" aria-label="Filtrar por recurrencia">
+        <option value="todos">Tipo: Todas</option>
+        <option value="semanal">Solo rutinas semanales</option>
+        <option value="puntual">Solo puntuales</option>
+      </select>
+
+      <button type="button" class="btn-filtro-dia" id="btnFiltroDia" onclick="toggleFiltroDia()">
+        Filtrar por día elegido
+      </button>
+    </div>
+
+    <div id="listaActividades">
+      {% for act in actividades %}
+        <div
+          class="card actividad-item"
+          data-estado="{{ act.estado }}"
+          data-recurrente="{{ 'semanal' if act.es_recurrente else 'puntual' }}"
+          data-fecha="{{ act.fecha_objetivo or '' }}"
+          data-dia="{{ act.dia_semana }}"
+        >
+          <div class="{{ 'cumplido' if act.estado == 'cumplido' else '' }}">
+            <strong>{{ act.titulo }}</strong>
+            {% if act.fecha_objetivo %}<span class="badge">{{ act.fecha_objetivo }}</span>{% endif %}
+            <span class="badge">{{ act.dia_semana|capitalize }} · {{ act.hora }}</span>
+            <span class="badge">{{ 'Semanal' if act.es_recurrente else 'Puntual' }}</span>
+            <div class="meta">
+              Pre-aviso: {{ act.minutos_aviso }} min antes
+              {% if act.mensaje_aviso %} — "{{ act.mensaje_aviso }}"{% endif %}
+              · Estado: <strong>{{ act.estado }}</strong>
+            </div>
+          </div>
+          <div class="acciones">
+            {% if act.estado != 'pendiente' %}
+              <form action="/actividades/{{ act.id }}/estado" method="POST">
+                <input type="hidden" name="estado" value="pendiente" />
+                <button type="submit" class="btn-sm btn-pend">Pendiente</button>
+              </form>
+            {% endif %}
+            <form action="/actividades/{{ act.id }}/estado" method="POST">
+              <input type="hidden" name="estado" value="cumplido" />
+              <button type="submit" class="btn-sm btn-ok">Hecho</button>
+            </form>
+            <form action="/actividades/{{ act.id }}/estado" method="POST">
+              <input type="hidden" name="estado" value="siguiente_semana" />
+              <button type="submit" class="btn-sm btn-next">Próxima semana</button>
+            </form>
+            <form action="/actividades/{{ act.id }}/eliminar" method="POST">
+              <button type="submit" class="btn-sm btn-del">Eliminar</button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <p style="color: #6b7280; margin: 0;">Aún no hay actividades. Toca una opción o escribe arriba y guarda la primera.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <script>
+    const fechaHoy = "{{ fecha_hoy }}";
+    const actividades = JSON.parse(document.body.dataset.actividades || "[]");
+    const nombresDias = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
+    const nombresMeses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+    function usarPreset(btn, texto) {
+      document.getElementById("titulo").value = texto;
+      document.querySelectorAll(".preset-btn").forEach((el) => el.classList.remove("activo"));
+      btn.classList.add("activo");
+    }
+
+    function limpiarPresetActivo() {
+      document.querySelectorAll(".preset-btn").forEach((el) => el.classList.remove("activo"));
+    }
+
+    let hora24 = 18;
+    let minuto = 0;
+
+    function formato12hTexto(h, m) {
+      const ampm = h < 12 ? "AM" : "PM";
+      let h12 = h % 12;
+      if (h12 === 0) h12 = 12;
+      return `${String(h12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${ampm}`;
+    }
+
+    function refrescarReloj() {
+      const hh = String(hora24).padStart(2, "0");
+      const mm = String(minuto).padStart(2, "0");
+      const hhmm = `${hh}:${mm}`;
+      const esAM = hora24 < 12;
+
+      document.getElementById("hora_input").value = hhmm;
+      document.getElementById("horaTexto").textContent = hhmm;
+      document.getElementById("horaDetalle").textContent = `(${formato12hTexto(hora24, minuto)})`;
+
+      document.getElementById("btnAM").classList.toggle("activo", esAM);
+      document.getElementById("btnPM").classList.toggle("activo", !esAM);
+
+      document.querySelectorAll(".btn-h").forEach((b) => {
+        b.classList.toggle("activa", Number(b.dataset.h) === hora24);
+      });
+      document.querySelectorAll(".btn-m").forEach((b) => {
+        b.classList.toggle("activa", Number(b.dataset.m) === minuto);
+      });
+    }
+
+    function toggleReloj() {
+      document.getElementById("panelReloj").classList.toggle("oculto");
+    }
+
+    function setHora24(h) {
+      hora24 = h;
+      refrescarReloj();
+    }
+
+    function setMinuto(m) {
+      minuto = m;
+      refrescarReloj();
+    }
+
+    function setPeriodo(periodo) {
+      if (periodo === "AM" && hora24 >= 12) hora24 -= 12;
+      if (periodo === "PM" && hora24 < 12) hora24 += 12;
+      refrescarReloj();
+    }
+
+    function armarReloj() {
+      const gHoras = document.getElementById("gridHoras");
+      gHoras.innerHTML = "";
+      for (let h = 0; h < 24; h++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-h";
+        btn.dataset.h = String(h);
+        btn.textContent = String(h).padStart(2, "0");
+        btn.onclick = () => setHora24(h);
+        gHoras.appendChild(btn);
+      }
+
+      const gMin = document.getElementById("gridMinutos");
+      gMin.innerHTML = "";
+      for (let m = 0; m < 60; m += 5) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-m";
+        btn.dataset.m = String(m);
+        btn.textContent = String(m).padStart(2, "0");
+        btn.onclick = () => setMinuto(m);
+        gMin.appendChild(btn);
+      }
+      refrescarReloj();
+    }
+
+    const [hoyAnio, hoyMes] = fechaHoy.split("-").map(Number);
+    let mesVisible = hoyMes - 1;
+    let anioVisible = hoyAnio;
+    let fechaSeleccionada = fechaHoy;
+    let diaSeleccionadoNombre = nombresDias[new Date(hoyAnio, hoyMes - 1, Number(fechaHoy.split("-")[2])).getDay()];
+    let filtrarPorDiaElegido = false;
+
+    function formatearISO(anio, mesZero, dia) {
+      const m = String(mesZero + 1).padStart(2, "0");
+      const d = String(dia).padStart(2, "0");
+      return `${anio}-${m}-${d}`;
+    }
+
+    function tieneActividad(isoStr, diaSemanaNombre) {
+      return actividades.some((a) => {
+        if (a.fecha_objetivo === isoStr) return true;
+        if (a.es_recurrente && a.dia_semana === diaSemanaNombre && isoStr >= (a.fecha_objetivo || fechaHoy)) return true;
+        return false;
+      });
+    }
+
+    function seleccionarFecha(isoStr, diaSemanaNombre) {
+      fechaSeleccionada = isoStr;
+      diaSeleccionadoNombre = diaSemanaNombre;
+      document.getElementById("fecha_objetivo").value = isoStr;
+      const cap = diaSemanaNombre.charAt(0).toUpperCase() + diaSemanaNombre.slice(1);
+      document.getElementById("fechaResumen").textContent = `Fecha: ${isoStr} (${cap})`;
+      renderizarCalendario();
+      if (filtrarPorDiaElegido) {
+        aplicarFiltros();
+      }
+    }
+
+    function cambiarMes(delta) {
+      mesVisible += delta;
+      if (mesVisible > 11) { mesVisible = 0; anioVisible++; }
+      if (mesVisible < 0) { mesVisible = 11; anioVisible--; }
+      renderizarCalendario();
+    }
+
+    function toggleFiltroDia() {
+      filtrarPorDiaElegido = !filtrarPorDiaElegido;
+      document.getElementById("btnFiltroDia").classList.toggle("activo", filtrarPorDiaElegido);
+      aplicarFiltros();
+    }
+
+    function aplicarFiltros() {
+      const est = document.getElementById("filtroEstado").value;
+      const tipo = document.getElementById("filtroTipo").value;
+
+      const items = document.querySelectorAll(".actividad-item");
+      let visibles = 0;
+
+      items.forEach((el) => {
+        const matchEst = est === "todos" || el.dataset.estado === est;
+        const matchTipo = tipo === "todos" || el.dataset.recurrente === tipo;
+
+        let matchDia = true;
+        if (filtrarPorDiaElegido) {
+          const esMismaFecha = el.dataset.fecha === fechaSeleccionada;
+          const esRecurrenteMismoDia = el.dataset.recurrente === "semanal" && el.dataset.dia === diaSeleccionadoNombre && (!el.dataset.fecha || fechaSeleccionada >= el.dataset.fecha);
+          matchDia = esMismaFecha || esRecurrenteMismoDia;
+        }
+
+        const mostrar = matchEst && matchTipo && matchDia;
+        el.style.display = mostrar ? "flex" : "none";
+        if (mostrar) visibles++;
+      });
+
+      document.getElementById("tituloLista").textContent = `Actividades (${visibles})`;
+    }
+
+    function renderizarCalendario() {
+      document.getElementById("calTitulo").textContent = `${nombresMeses[mesVisible]} ${anioVisible}`;
+      const esMesActual = (anioVisible === hoyAnio && mesVisible === hoyMes - 1);
+      document.getElementById("btnPrevMes").disabled = esMesActual;
+
+      const cont = document.getElementById("calDias");
+      cont.innerHTML = "";
+
+      const primerDiaMes = new Date(anioVisible, mesVisible, 1);
+      const offsetLunes = (primerDiaMes.getDay() + 6) % 7;
+      const diasEnMes = new Date(anioVisible, mesVisible + 1, 0).getDate();
+
+      for (let i = 0; i < offsetLunes; i++) {
+        const vacio = document.createElement("div");
+        cont.appendChild(vacio);
+      }
+
+      for (let d = 1; d <= diasEnMes; d++) {
+        const iso = formatearISO(anioVisible, mesVisible, d);
+        const dt = new Date(anioVisible, mesVisible, d);
+        const diaNombre = nombresDias[dt.getDay()];
+        const esPasado = iso < fechaHoy;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cal-day";
+        if (esPasado) btn.classList.add("pasado");
+        if (iso === fechaHoy) btn.classList.add("hoy");
+        if (iso === fechaSeleccionada) btn.classList.add("seleccionado");
+        btn.disabled = esPasado;
+        btn.textContent = d;
+
+        if (!esPasado && tieneActividad(iso, diaNombre)) {
+          const dot = document.createElement("div");
+          dot.className = "cal-dot";
+          btn.appendChild(dot);
+        }
+
+        if (!esPasado) {
+          btn.onclick = () => seleccionarFecha(iso, diaNombre);
+        }
+        cont.appendChild(btn);
+      }
+    }
+
+    armarReloj();
+    renderizarCalendario();
+  </script>
+</body>
+</html>

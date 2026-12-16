@@ -7,13 +7,14 @@ db = SQLAlchemy()
 class Actividad(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     titulo = db.Column(db.String(120), nullable=False)
-    categoria = db.Column(db.String(50), default="rutina")  # ej: gym, compras, estudio, importante
-    dia_semana = db.Column(db.String(20), nullable=False)   # ej: lunes, martes, domingo
-    hora = db.Column(db.String(10), nullable=False)         # formato HH:MM, ej: "17:00"
-    minutos_aviso = db.Column(db.Integer, default=5)        # pre-aviso en minutos
-    mensaje_aviso = db.Column(db.String(200), default="")   # ej: "Ve preparándote para el gym"
-    estado = db.Column(db.String(20), default="pendiente")  # pendiente | cumplido | siguiente_semana
-    es_rutina_previa = db.Column(db.Boolean, default=False)
+    categoria = db.Column(db.String(50), default="general")  # general | gym | compras | estudio | importante
+    dia_semana = db.Column(db.String(20), nullable=False)    # lunes .. domingo
+    hora = db.Column(db.String(10), nullable=False)          # formato HH:MM, ej: "18:00"
+    fecha_objetivo = db.Column(db.String(20), nullable=True) # formato YYYY-MM-DD
+    es_recurrente = db.Column(db.Boolean, default=True)      # True = se repite cada semana; False = puntual
+    minutos_aviso = db.Column(db.Integer, default=5)
+    mensaje_aviso = db.Column(db.String(200), default="")
+    estado = db.Column(db.String(20), default="pendiente")   # pendiente | cumplido | siguiente_semana
     creado_en = db.Column(db.DateTime, default=datetime.utcnow)
 
 
